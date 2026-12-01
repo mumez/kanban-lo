@@ -13,6 +13,8 @@ const IssueModal: Component = () => {
   const [specLevel, setSpecLevel] = createSignal("");
   const [pr, setPr] = createSignal("");
   const [sessionId, setSessionId] = createSignal("");
+  const [flowType, setFlowType] = createSignal("");
+  const [environment, setEnvironment] = createSignal("");
 
   /**
    * A column the form may target. A hidden choice snaps to the default
@@ -39,6 +41,8 @@ const IssueModal: Component = () => {
         setSpecLevel(kanbanStore.modal.issue.specLevel ?? "");
         setPr(kanbanStore.modal.issue.pr ?? "");
         setSessionId(kanbanStore.modal.issue.sessionId ?? "");
+        setFlowType(kanbanStore.modal.issue.flowType ?? "");
+        setEnvironment(kanbanStore.modal.issue.environment ?? "");
       } else {
         setSubject("");
         setContent("");
@@ -49,6 +53,8 @@ const IssueModal: Component = () => {
         setSpecLevel("");
         setPr("");
         setSessionId("");
+        setFlowType("");
+        setEnvironment("");
       }
     }
   });
@@ -83,6 +89,8 @@ const IssueModal: Component = () => {
         specLevel: specLevel().trim() || undefined,
         pr: pr().trim() || undefined,
         sessionId: sessionId().trim() || undefined,
+        flowType: flowType().trim() || undefined,
+        environment: environment().trim() || undefined,
       });
     }
 
@@ -148,10 +156,14 @@ const IssueModal: Component = () => {
                       specLevels={kanbanStore.specLevels}
                       pr={pr()}
                       sessionId={sessionId()}
+                      flowType={flowType()}
+                      environment={environment()}
                       onWorkingDir={setWorkingDir}
                       onSpecLevel={setSpecLevel}
                       onPr={setPr}
                       onSessionId={setSessionId}
+                      onFlowType={setFlowType}
+                      onEnvironment={setEnvironment}
                     />
                     <FormError />
                   </div>

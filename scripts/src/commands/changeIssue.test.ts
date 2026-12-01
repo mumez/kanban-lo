@@ -14,7 +14,7 @@ beforeEach(() => {
 
 it("throws when nothing to change is given", async () => {
   await expect(changeIssue({ id: "abc" })).rejects.toThrow(
-    "change-issue requires at least one of --status, --content, --append-content, --project, --working-dir, --spec-level, --pr, or --session-id"
+    "change-issue requires at least one of --status, --content, --append-content, --project, --working-dir, --spec-level, --pr, --session-id, --flow-type, or --environment"
   );
   expect(dav.getIssue).not.toHaveBeenCalled();
 });
@@ -125,6 +125,28 @@ it("sets workingDir and specLevel", async () => {
   await changeIssue({ id: "abc", workingDir: "/home/me/repo", specLevel: "detailed" });
 
   expect(dav.updateIssue).toHaveBeenCalledWith(baseIssue, { workingDir: "/home/me/repo", specLevel: "detailed" });
+});
+
+it("sets flowType and environment", async () => {
+  vi.mocked(dav.getIssue).mockResolvedValue(baseIssue);
+  vi.mocked(dav.updateIssue).mockResolvedValue(baseIssue);
+
+  await changeIssue({ id: "abc", flowType: "implement", environment: "cursor-cloud" });
+
+  expect(dav.updateIssue).toHaveBeenCalledWith(baseIssue, {
+    flowType: "implement",
+    environment: "cursor-cloud",
+  });
+});
+
+it("passes empty flowType and environment through so they get removed", async () => {
+  const issue = { ...baseIssue, flowType: "implement", environment: "cursor-cloud" };
+  vi.mocked(dav.getIssue).mockResolvedValue(issue);
+  vi.mocked(dav.updateIssue).mockResolvedValue(baseIssue);
+
+  await changeIssue({ id: "abc", flowType: "", environment: "" });
+
+  expect(dav.updateIssue).toHaveBeenCalledWith(issue, { flowType: "", environment: "" });
 });
 
 it("passes empty workingDir and specLevel through so they get removed", async () => {

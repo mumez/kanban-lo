@@ -7,10 +7,14 @@ interface Props {
   specLevels: string[] | null;
   pr: string;
   sessionId: string;
+  flowType: string;
+  environment: string;
   onWorkingDir: (value: string) => void;
   onSpecLevel: (value: string) => void;
   onPr: (value: string) => void;
   onSessionId: (value: string) => void;
+  onFlowType: (value: string) => void;
+  onEnvironment: (value: string) => void;
 }
 
 /**
@@ -26,8 +30,9 @@ function specLevelLabel(level: string): string {
 }
 
 /**
- * Working dir, spec level, PR URL, and session id. These exist only on an
- * issue that has already been created, so the create form never renders them.
+ * Working dir, spec level, PR URL, session id, flow type, and environment.
+ * These exist only on an issue that has already been created, so the create
+ * form never renders them.
  */
 const IssueEditContextFields: Component<Props> = (props) => {
   return (
@@ -100,6 +105,34 @@ const IssueEditContextFields: Component<Props> = (props) => {
           placeholder="Agent session id"
           value={props.sessionId}
           onInput={(e) => props.onSessionId(e.currentTarget.value)}
+        />
+      </div>
+
+      <div class="form-control sm:col-span-2">
+        <label class="label py-0" for="issue-flow-type">
+          <span class="label-text font-medium">Flow Type</span>
+        </label>
+        <input
+          id="issue-flow-type"
+          type="text"
+          class="input input-bordered w-full"
+          placeholder="Workflow type"
+          value={props.flowType}
+          onInput={(e) => props.onFlowType(e.currentTarget.value)}
+        />
+      </div>
+
+      <div class="form-control sm:col-span-2">
+        <label class="label py-0" for="issue-environment">
+          <span class="label-text font-medium">Environment</span>
+        </label>
+        <input
+          id="issue-environment"
+          type="text"
+          class="input input-bordered w-full"
+          placeholder="Agent execution environment"
+          value={props.environment}
+          onInput={(e) => props.onEnvironment(e.currentTarget.value)}
         />
       </div>
     </div>
