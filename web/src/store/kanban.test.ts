@@ -388,6 +388,44 @@ describe("kanbanStore.addIssue / saveIssue project field", () => {
     expect(written.specLevel).toBe("detailed");
   });
 
+  it("passes flowType and environment through to dav.updateIssue", async () => {
+    await seed([issue("a", "todo")]);
+    vi.mocked(dav.updateIssue).mockResolvedValue(undefined);
+
+    await kanbanStore.saveIssue("a", "a", "body", {
+      flowType: "implement",
+      environment: "cursor-cloud",
+    });
+
+    const saved = kanbanStore.issues.find((i) => i.id === "a");
+    expect(saved?.flowType).toBe("implement");
+    expect(saved?.environment).toBe("cursor-cloud");
+    const written = vi.mocked(dav.updateIssue).mock.calls[0][0];
+    expect(written.flowType).toBe("implement");
+    expect(written.environment).toBe("cursor-cloud");
+  });
+
+  it("clears flowType and environment when a save omits them", async () => {
+    await seed([
+      {
+        ...issue("a", "todo"),
+        flowType: "implement",
+        environment: "cursor-cloud",
+      },
+    ]);
+    vi.mocked(dav.updateIssue).mockResolvedValue(undefined);
+
+    await kanbanStore.saveIssue("a", "a", "", { project: "project-a" });
+
+    const saved = kanbanStore.issues.find((i) => i.id === "a");
+    expect(saved?.flowType).toBeUndefined();
+    expect(saved?.environment).toBeUndefined();
+    expect(saved?.project).toBe("project-a");
+    const written = vi.mocked(dav.updateIssue).mock.calls[0][0];
+    expect(written.flowType).toBeUndefined();
+    expect(written.environment).toBeUndefined();
+  });
+
   it("clears pr and sessionId when a save omits them", async () => {
     await seed([
       {

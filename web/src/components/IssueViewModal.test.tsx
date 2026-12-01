@@ -153,6 +153,8 @@ describe("IssueViewModal", () => {
       specLevel: "detailed",
       pr: "https://github.com/org/repo/pull/3",
       sessionId: "sess-3",
+      flowType: "implement",
+      environment: "cursor-cloud",
     });
     render(() => <IssueViewModal />);
 
@@ -167,5 +169,7 @@ describe("IssueViewModal", () => {
     expect(written.sessionId).toBe("sess-3");
     expect(written.workingDir).toBe("/home/me/repo");
     expect(written.specLevel).toBe("detailed");
+    expect(written.flowType).toBe("implement");
+    expect(written.environment).toBe("cursor-cloud");
   });
 });

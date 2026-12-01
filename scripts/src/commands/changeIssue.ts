@@ -10,7 +10,7 @@ export interface ChangeIssueOptions extends IssueFrontmatter {
 
 /**
  * Change an existing issue's content, frontmatter (project / workingDir /
- * specLevel / pr / sessionId),
+ * specLevel / pr / sessionId / flowType / environment),
  * and/or status. A frontmatter option given as "" removes that key. A status
  * change moves the issue to the top of the destination column's order (see
  * webdavClient.changeIssueStatus).
@@ -24,7 +24,7 @@ export async function changeIssue(options: ChangeIssueOptions): Promise<void> {
 
   if (status === undefined && content === undefined && appendContent === undefined && !hasFrontmatterChanges) {
     throw new Error(
-      "change-issue requires at least one of --status, --content, --append-content, --project, --working-dir, --spec-level, --pr, or --session-id"
+      "change-issue requires at least one of --status, --content, --append-content, --project, --working-dir, --spec-level, --pr, --session-id, --flow-type, or --environment"
     );
   }
   if (content !== undefined && appendContent !== undefined) {

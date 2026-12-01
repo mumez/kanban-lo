@@ -119,6 +119,8 @@ describe("frontmatterOf", () => {
       project: "project-a",
       workingDir: "/home/me/repo",
       pr: "https://github.com/org/repo/pull/1",
+      flowType: "implement",
+      environment: "local",
     };
     expect(frontmatterOf(issue)).toEqual({
       project: "project-a",
@@ -126,6 +128,8 @@ describe("frontmatterOf", () => {
       specLevel: undefined,
       pr: "https://github.com/org/repo/pull/1",
       sessionId: undefined,
+      flowType: "implement",
+      environment: "local",
     });
   });
 });

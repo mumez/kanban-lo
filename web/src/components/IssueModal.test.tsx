@@ -227,6 +227,8 @@ describe("IssueModal", () => {
 
     expect(screen.queryByLabelText("PR URL")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Session ID")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Flow Type")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Environment")).not.toBeInTheDocument();
   });
 
   it("shows PR URL and session id inputs below the other fields when editing", async () => {
@@ -301,6 +303,76 @@ describe("IssueModal", () => {
     const written = vi.mocked(dav.updateIssue).mock.calls[0][0];
     expect(written.pr).toBeUndefined();
     expect(written.sessionId).toBeUndefined();
+  });
+
+  it("shows flow type and environment inputs below the session id when editing", async () => {
+    const issue: Issue = {
+      id: "1",
+      subject: "Existing",
+      content: "Body",
+      status: "working",
+      flowType: "implement",
+      environment: "cursor-cloud",
+    };
+    await seedAndEdit(issue);
+    render(() => <IssueModal />);
+
+    const flowType = screen.getByLabelText("Flow Type");
+    const environment = screen.getByLabelText("Environment");
+    expect(flowType).toHaveValue("implement");
+    expect(environment).toHaveValue("cursor-cloud");
+    expect(follows(screen.getByLabelText("Session ID"), flowType)).toBe(true);
+    expect(follows(flowType, environment)).toBe(true);
+    expect(follows(environment, screen.getByRole("button", { name: "Save" }))).toBe(true);
+  });
+
+  it("shows empty flow type and environment inputs when the issue has neither", async () => {
+    const issue: Issue = { id: "1", subject: "Existing", content: "Body", status: "working" };
+    await seedAndEdit(issue);
+    render(() => <IssueModal />);
+
+    expect(screen.getByLabelText("Flow Type")).toHaveValue("");
+    expect(screen.getByLabelText("Environment")).toHaveValue("");
+  });
+
+  it("saves the flow type and environment entered in the edit form", async () => {
+    const issue: Issue = { id: "1", subject: "Existing", content: "Body", status: "working" };
+    vi.mocked(dav.updateIssue).mockResolvedValue(undefined);
+    await seedAndEdit(issue);
+    render(() => <IssueModal />);
+
+    fireEvent.input(screen.getByLabelText("Flow Type"), { target: { value: " implement " } });
+    fireEvent.input(screen.getByLabelText("Environment"), { target: { value: "cursor-cloud" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(dav.updateIssue).toHaveBeenCalled());
+    const written = vi.mocked(dav.updateIssue).mock.calls[0][0];
+    expect(written.flowType).toBe("implement");
+    expect(written.environment).toBe("cursor-cloud");
+    expect(dav.moveIssue).not.toHaveBeenCalled();
+  });
+
+  it("clears the flow type and environment when those inputs are left blank", async () => {
+    const issue: Issue = {
+      id: "1",
+      subject: "Existing",
+      content: "Body",
+      status: "working",
+      flowType: "implement",
+      environment: "cursor-cloud",
+    };
+    vi.mocked(dav.updateIssue).mockResolvedValue(undefined);
+    await seedAndEdit(issue);
+    render(() => <IssueModal />);
+
+    fireEvent.input(screen.getByLabelText("Flow Type"), { target: { value: "  " } });
+    fireEvent.input(screen.getByLabelText("Environment"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(dav.updateIssue).toHaveBeenCalled());
+    const written = vi.mocked(dav.updateIssue).mock.calls[0][0];
+    expect(written.flowType).toBeUndefined();
+    expect(written.environment).toBeUndefined();
   });
 
   it("does not show working dir or spec level inputs when creating an issue", () => {
