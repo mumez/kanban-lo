@@ -56,7 +56,7 @@ mise run fetch-issue -- --id <id>
 |---|---|
 | `--id` | yes |
 
-Output: the issue's full content as JSON (subject, content, project, status, and `workingDir` / `specLevel` / `pr` / `sessionId` when set). Exits non-zero
+Output: the issue's full content as JSON (subject, content, project, status, and `workingDir` / `specLevel` / `pr` / `sessionId` / `flowType` / `environment` when set). Exits non-zero
 with `Issue not found: <id>` on stderr if the id doesn't exist in any column.
 
 If it fails: `Issue not found` → don't guess or retry with a modified id; run `list-issues`
@@ -66,7 +66,7 @@ across the likely columns and ask the user to confirm the correct id.
 
 ```
 cd $KBL_HOME
-mise run change-issue -- --id <id> [--status <column>] [--content <text>] [--append-content <text>] [--project <name>] [--working-dir <dir>] [--spec-level <level>] [--pr <url>] [--session-id <id>]
+mise run change-issue -- --id <id> [--status <column>] [--content <text>] [--append-content <text>] [--project <name>] [--working-dir <dir>] [--spec-level <level>] [--pr <url>] [--session-id <id>] [--flow-type <type>] [--environment <name>]
 ```
 
 | Flag | Required | Notes |
@@ -80,11 +80,13 @@ mise run change-issue -- --id <id> [--status <column>] [--content <text>] [--app
 | `--spec-level` | no | replaces the issue's `specLevel` (how detailed the spec is) frontmatter value. The Web UI lists choices from `issues/_specLevels.json` when that file exists; `kbl` does not read it |
 | `--pr` | no | replaces the issue's `pr` (pull request URL) frontmatter value |
 | `--session-id` | no | replaces the issue's `sessionId` (agent session id) frontmatter value |
+| `--flow-type` | no | replaces the issue's `flowType` (kind of workflow) frontmatter value |
+| `--environment` | no | replaces the issue's `environment` (agent execution environment) frontmatter value |
 
 Flags can be combined in one call (e.g. `--status reviewing --pr <url> --session-id ""`).
 At least one flag besides `--id` is required — the CLI exits non-zero with `change-issue
 requires at least one of --status, --content, --append-content, --project, --working-dir,
---spec-level, --pr, or --session-id` if none is given.
+--spec-level, --pr, --session-id, --flow-type, or --environment` if none is given.
 
 `--content` and `--append-content` are mutually exclusive, enforced by the CLI
 (`change-issue accepts only one of --content or --append-content`) — use one or the other
@@ -95,11 +97,11 @@ that stores the issue files, when `mise run watch-status-hooks` is already runni
 Creating an issue in that column does not. The CLI does not start the watcher or invoke hooks
 itself. See `hooks/README.md` in the kanban-lo checkout.
 
-**Frontmatter (`project`, `workingDir`, `specLevel`, `pr`, `sessionId`)**: an issue file may
-start with a YAML frontmatter block holding these five optional keys. Never edit that block through `--content` or
+**Frontmatter (`project`, `workingDir`, `specLevel`, `pr`, `sessionId`, `flowType`, `environment`)**: an issue file may
+start with a YAML frontmatter block holding these seven optional keys. Never edit that block through `--content` or
 `--append-content` — those only touch the body below the `# Subject` line. Use the dedicated
 flags instead:
-- `--project` / `--working-dir` / `--spec-level` / `--pr` / `--session-id <value>` sets or
+- `--project` / `--working-dir` / `--spec-level` / `--pr` / `--session-id` / `--flow-type` / `--environment <value>` sets or
   replaces that one key. Keys you don't
   pass are kept as they are, and so are the subject and content.
 - Pass an empty string (`--pr ""`) to remove a key ("clear the PR", "unassign the session").
@@ -111,7 +113,7 @@ flags instead:
 - If one part of a request needs a question (e.g. no matching project), run the parts that
   don't depend on the answer now, report them as done, and ask only about the rest.
 - In `fetch-issue` JSON, the real values are the top-level `project` / `workingDir` /
-  `specLevel` / `pr` / `sessionId` fields. YAML-looking text inside `content` is just body text.
+  `specLevel` / `pr` / `sessionId` / `flowType` / `environment` fields. YAML-looking text inside `content` is just body text.
 
 Output: the updated issue as JSON (same shape as `fetch-issue`); a removed key is absent.
 
@@ -225,7 +227,7 @@ stderr text.
   output or ask the user for it.
 - Don't pass both `--content` and `--append-content` to `change-issue` — the CLI rejects it; pick
   one based on whether the user wants to replace or add to the content.
-- Don't try to change frontmatter (`project`, `workingDir`, `specLevel`, `pr`, `sessionId`) by
+- Don't try to change frontmatter (`project`, `workingDir`, `specLevel`, `pr`, `sessionId`, `flowType`, `environment`) by
   writing YAML into `--content` or `--append-content` — use the matching flag.
 - Don't run `change-issue --content` without confirming the user wants a full replace (see the
   checkpoint above) — it silently discards the existing content.

@@ -111,6 +111,24 @@ describe("parseMarkdown", () => {
       content: "Body",
     });
   });
+
+  it("extracts optional flowType and environment from frontmatter", () => {
+    expect(
+      parseMarkdown("---\nflowType: implement\nenvironment: cursor-cloud\n---\n# Title\n\nBody")
+    ).toEqual({
+      subject: "Title",
+      content: "Body",
+      flowType: "implement",
+      environment: "cursor-cloud",
+    });
+  });
+
+  it("omits blank flowType and environment values", () => {
+    expect(parseMarkdown("---\nflowType:\nenvironment:   \n---\n# Title\n\nBody")).toEqual({
+      subject: "Title",
+      content: "Body",
+    });
+  });
 });
 
 describe("serializeMarkdown", () => {
@@ -168,6 +186,20 @@ describe("serializeMarkdown", () => {
     expect(serializeMarkdown("Title", "Body", { sessionId: "sess-1" })).toBe(
       "---\nsessionId: sess-1\n---\n# Title\n\nBody\n"
     );
+  });
+
+  it("writes flowType and environment after sessionId and skips blank values", () => {
+    expect(
+      serializeMarkdown("Title", "Body", {
+        project: "project-a",
+        sessionId: "sess-7",
+        flowType: " implement ",
+        environment: "cursor-cloud",
+      })
+    ).toBe(
+      "---\nproject: project-a\nsessionId: sess-7\nflowType: implement\nenvironment: cursor-cloud\n---\n# Title\n\nBody\n"
+    );
+    expect(serializeMarkdown("Title", "", { flowType: "  ", environment: "" })).toBe("# Title\n");
   });
 });
 
@@ -400,6 +432,30 @@ describe("not-found handling", () => {
       },
     ]);
   });
+
+  it("reads optional flowType and environment frontmatter onto the listed issue", async () => {
+    const dav = await loadWebdavService();
+    client.getDirectoryContents.mockResolvedValue([{ type: "file", basename: "1-flow.md" }]);
+    client.getFileContents.mockImplementation((path: string) => {
+      if (path === "/todo/1-flow.md") {
+        return Promise.resolve(
+          "---\nflowType: implement\nenvironment: cursor-cloud\n---\n# Linked\n\nBody"
+        );
+      }
+      return Promise.reject(httpError(404));
+    });
+
+    expect(await dav.listIssues("todo")).toEqual([
+      {
+        id: "1-flow",
+        subject: "Linked",
+        content: "Body",
+        status: "todo",
+        flowType: "implement",
+        environment: "cursor-cloud",
+      },
+    ]);
+  });
 });
 
 describe("updateIssue", () => {
@@ -420,6 +476,27 @@ describe("updateIssue", () => {
     expect(client.putFileContents).toHaveBeenCalledWith(
       "/working/1.md",
       "---\nproject: project-a\npr: https://github.com/org/repo/pull/7\nsessionId: sess-7\n---\n# Linked\n\nBody\n",
+      { overwrite: true }
+    );
+  });
+
+  it("writes flowType and environment into frontmatter", async () => {
+    const dav = await loadWebdavService();
+    client.putFileContents.mockResolvedValue(undefined);
+
+    await dav.updateIssue({
+      id: "1",
+      subject: "Linked",
+      content: "Body",
+      status: "working",
+      sessionId: "sess-7",
+      flowType: "implement",
+      environment: "cursor-cloud",
+    });
+
+    expect(client.putFileContents).toHaveBeenCalledWith(
+      "/working/1.md",
+      "---\nsessionId: sess-7\nflowType: implement\nenvironment: cursor-cloud\n---\n# Linked\n\nBody\n",
       { overwrite: true }
     );
   });

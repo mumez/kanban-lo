@@ -134,6 +134,27 @@ describe("getIssue", () => {
     });
   });
 
+  it("returns flowType and environment from the issue frontmatter", async () => {
+    const dav = await loadWebdavClient();
+    client.getFileContents.mockImplementation((path: string) => {
+      if (path === "/todo/abc.md") {
+        return Promise.resolve(
+          "---\nflowType: implement\nenvironment: cursor-cloud\n---\n# Subject\n\nBody"
+        );
+      }
+      return Promise.reject(notFound());
+    });
+
+    expect(await dav.getIssue("abc")).toEqual({
+      id: "abc",
+      subject: "Subject",
+      content: "Body",
+      status: "todo",
+      flowType: "implement",
+      environment: "cursor-cloud",
+    });
+  });
+
   it("returns null when the id isn't in any column", async () => {
     const dav = await loadWebdavClient();
     client.getFileContents.mockRejectedValue(notFound());
@@ -264,6 +285,27 @@ describe("updateIssue", () => {
     expect(client.putFileContents).toHaveBeenCalledWith(
       "/todo/abc.md",
       "---\nworkingDir: /home/me/repo\nspecLevel: detailed\n---\n# Subject\n\nnew content\n",
+      { overwrite: true }
+    );
+  });
+
+  it("keeps flowType and environment when rewriting the content", async () => {
+    const dav = await loadWebdavClient();
+    client.putFileContents.mockResolvedValue(undefined);
+
+    const issue = {
+      id: "abc",
+      subject: "Subject",
+      content: "old",
+      status: "todo" as const,
+      flowType: "implement",
+      environment: "cursor-cloud",
+    };
+    await dav.updateIssue(issue, { content: "new content" });
+
+    expect(client.putFileContents).toHaveBeenCalledWith(
+      "/todo/abc.md",
+      "---\nflowType: implement\nenvironment: cursor-cloud\n---\n# Subject\n\nnew content\n",
       { overwrite: true }
     );
   });

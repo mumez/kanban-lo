@@ -99,8 +99,18 @@ export function parseSpecLevels(text: string): string[] {
  * - specLevel: how detailed the issue's specification is
  * - pr: pull request URL
  * - sessionId: id of the agent session assigned to this issue
+ * - flowType: kind of workflow this issue follows
+ * - environment: execution environment of the agent assigned to this issue
  */
-export const FRONTMATTER_KEYS = ["project", "workingDir", "specLevel", "pr", "sessionId"] as const;
+export const FRONTMATTER_KEYS = [
+  "project",
+  "workingDir",
+  "specLevel",
+  "pr",
+  "sessionId",
+  "flowType",
+  "environment",
+] as const;
 
 export type FrontmatterKey = (typeof FRONTMATTER_KEYS)[number];
 
@@ -140,7 +150,7 @@ function frontmatterValue(frontmatter: string, key: FrontmatterKey): string | un
   return singleLine(match?.[1]);
 }
 
-/** "---\nproject: x\nworkingDir: dir\nspecLevel: level\npr: url\nsessionId: id\n---\n# subject\n\ncontent" → parsed issue text */
+/** "---\nproject: x\nworkingDir: dir\nspecLevel: level\npr: url\nsessionId: id\nflowType: type\nenvironment: env\n---\n# subject\n\ncontent" → parsed issue text */
 export function parseMarkdown(
   text: string
 ): { subject: string; content: string } & IssueFrontmatter {

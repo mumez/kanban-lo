@@ -57,7 +57,7 @@ kanban-lo/
 Body (Markdown supported)
 ```
 
-An issue may start with an optional YAML frontmatter block. `project` classifies the issue. `workingDir` is the directory the work happens in and `specLevel` is how detailed the spec is. `pr` is a pull request URL and `sessionId` is an agent session id. The edit modal sets those four at the bottom of the form, with `workingDir` and `specLevel` above `pr` and `sessionId`. `specLevel` is a dropdown when `issues/_specLevels.json` is present and a text input when that file is absent. Blank values are left out of the file.
+An issue may start with an optional YAML frontmatter block. `project` classifies the issue. `workingDir` is the directory the work happens in and `specLevel` is how detailed the spec is. `pr` is a pull request URL and `sessionId` is an agent session id. `flowType` is the kind of workflow and `environment` is the agent's execution environment. The edit modal sets those six at the bottom of the form, in the order `workingDir`, `specLevel`, `pr`, `sessionId`, `flowType`, `environment`. `specLevel` is a dropdown when `issues/_specLevels.json` is present and a text input when that file is absent. The other five are text inputs. Blank values are left out of the file.
 
 ```markdown
 ---
@@ -66,6 +66,8 @@ workingDir: /path/to/repo
 specLevel: detailed
 pr: https://github.com/org/repo/pull/1
 sessionId: agent-session-id
+flowType: implement
+environment: cursor-cloud
 ---
 # Title
 
