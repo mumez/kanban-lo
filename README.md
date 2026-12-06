@@ -3,6 +3,8 @@
 A simple kanban board for local environments.
 **Manage issues using files only** — the web UI operates on those files via WebDAV.
 
+![kanban-lo board](docs/screenshots/overview.png)
+
 ## Features
 
 - **File-based** — `.md` files under `issues/{todo,working,reviewing,releasing,done,pending}/` are the issues themselves
