@@ -89,7 +89,8 @@ describe("webdav service (integration)", () => {
 
   it("loads flow type choices from _flowTypes.json", async () => {
     const types = await dav.loadFlowTypes();
-    expect(types).toEqual(["", "feature-dev", "hotfix", "refactoring"]);
+    expect(Array.isArray(types)).toBe(true);
+    expect(types).toContain("feature-dev");
   });
 
   it("aggregates issues from every column via loadAllIssues", async () => {

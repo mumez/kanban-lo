@@ -92,24 +92,12 @@ export function aiReadySpecLevel(levels: readonly string[] | null): string | und
   return undefined;
 }
 
-/**
- * Parse `issues/_specLevels.json`, a JSON array of spec-level names for the
- * edit dropdown. An empty string is kept: it is the blank choice. Entries
- * are trimmed, non-strings are ignored, and duplicates are dropped. A
- * non-array document means no choices. Invalid JSON throws. A missing file
- * is not this function's concern — that means free-text entry.
- */
+/** Parse `issues/_specLevels.json` into dropdown choices. See `parseChoiceList`. */
 export function parseSpecLevels(text: string): string[] {
   return parseChoiceList(text);
 }
 
-/**
- * Parse `issues/_flowTypes.json`, a JSON array of flow-type names for the
- * edit dropdown. An empty string is kept: it is the blank choice. Entries
- * are trimmed, non-strings are ignored, and duplicates are dropped. A
- * non-array document means no choices. Invalid JSON throws. A missing file
- * is not this function's concern — that means free-text entry.
- */
+/** Parse `issues/_flowTypes.json` into dropdown choices. See `parseChoiceList`. */
 export function parseFlowTypes(text: string): string[] {
   return parseChoiceList(text);
 }
