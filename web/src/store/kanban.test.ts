@@ -13,12 +13,14 @@ async function seed(
   issues: Issue[],
   projects: string[] = [],
   hiddenStatuses: Issue["status"][] = [],
-  specLevels: string[] | null = null
+  specLevels: string[] | null = null,
+  flowTypes: string[] | null = null
 ) {
   vi.mocked(dav.loadAllIssues).mockResolvedValue(issues);
   vi.mocked(dav.loadProjects).mockResolvedValue(projects);
   vi.mocked(dav.loadSettings).mockResolvedValue({ hiddenStatuses });
   vi.mocked(dav.loadSpecLevels).mockResolvedValue(specLevels);
+  vi.mocked(dav.loadFlowTypes).mockResolvedValue(flowTypes);
   await kanbanStore.reload();
 }
 
@@ -87,6 +89,30 @@ describe("kanbanStore.specLevels", () => {
     await seed([], [], [], ["", "memo", "refining", "clear"]);
 
     expect(kanbanStore.specLevels).toEqual(["", "memo", "refining", "clear"]);
+  });
+});
+
+describe("kanbanStore.flowTypes", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("stays null when _flowTypes.json is absent, so the edit field stays free text", async () => {
+    await seed([]);
+
+    expect(kanbanStore.flowTypes).toBeNull();
+  });
+
+  it("keeps an empty list, which is still a dropdown rather than free text", async () => {
+    await seed([], [], [], null, []);
+
+    expect(kanbanStore.flowTypes).toEqual([]);
+  });
+
+  it("stores the choice list loaded from WebDAV", async () => {
+    await seed([], [], [], null, ["", "feature-dev", "hotfix", "refactoring"]);
+
+    expect(kanbanStore.flowTypes).toEqual(["", "feature-dev", "hotfix", "refactoring"]);
   });
 });
 

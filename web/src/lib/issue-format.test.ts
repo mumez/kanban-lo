@@ -6,6 +6,7 @@ import {
   aiReadySpecLevel,
   COLUMNS,
   frontmatterOf,
+  parseFlowTypes,
   parseSettings,
   parseSpecLevels,
   visibleColumns,
@@ -88,6 +89,33 @@ describe("parseSpecLevels", () => {
 
   it("throws when the JSON is invalid", () => {
     expect(() => parseSpecLevels("{")).toThrow();
+  });
+});
+
+describe("parseFlowTypes", () => {
+  it("reads the shipped choice list, keeping the blank entry", () => {
+    const shipped = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "../../../issues/_flowTypes.json"),
+      "utf8"
+    );
+    expect(parseFlowTypes(shipped)).toEqual(["", "feature-dev", "hotfix", "refactoring"]);
+  });
+
+  it("trims entries and drops non-strings and duplicates", () => {
+    expect(parseFlowTypes('[" hotfix ", 1, null, "hotfix", "  ", "refactoring"]')).toEqual([
+      "hotfix",
+      "",
+      "refactoring",
+    ]);
+  });
+
+  it("returns no choices when the document is not an array", () => {
+    expect(parseFlowTypes("{}")).toEqual([]);
+    expect(parseFlowTypes("null")).toEqual([]);
+  });
+
+  it("throws when the JSON is invalid", () => {
+    expect(() => parseFlowTypes("{")).toThrow();
   });
 });
 

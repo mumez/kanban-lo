@@ -157,6 +157,7 @@ const IssueModal: Component = () => {
                       pr={pr()}
                       sessionId={sessionId()}
                       flowType={flowType()}
+                      flowTypes={kanbanStore.flowTypes}
                       environment={environment()}
                       onWorkingDir={setWorkingDir}
                       onSpecLevel={setSpecLevel}

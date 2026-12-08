@@ -59,7 +59,7 @@ kanban-lo/
 Body (Markdown supported)
 ```
 
-An issue may start with an optional YAML frontmatter block. `project` classifies the issue. `workingDir` is the directory the work happens in and `specLevel` is how detailed the spec is. `pr` is a pull request URL and `sessionId` is an agent session id. `flowType` is the kind of workflow and `environment` is the agent's execution environment. The edit modal sets those six at the bottom of the form, in the order `workingDir`, `specLevel`, `pr`, `sessionId`, `flowType`, `environment`. `specLevel` is a dropdown when `issues/_specLevels.json` is present and a text input when that file is absent. The other five are text inputs. Blank values are left out of the file.
+An issue may start with an optional YAML frontmatter block. `project` classifies the issue. `workingDir` is the directory the work happens in and `specLevel` is how detailed the spec is. `pr` is a pull request URL and `sessionId` is an agent session id. `flowType` is the kind of workflow and `environment` is the agent's execution environment. The edit modal sets those six at the bottom of the form, in the order `workingDir`, `specLevel`, `pr`, `sessionId`, `flowType`, `environment`. `specLevel` is a dropdown when `issues/_specLevels.json` is present and a text input when that file is absent. `flowType` is a dropdown when `issues/_flowTypes.json` is present and a text input when that file is absent. The other four are text inputs. Blank values are left out of the file.
 
 ```markdown
 ---
@@ -94,6 +94,14 @@ The edit form's Spec Level field lists the choices in `issues/_specLevels.json` 
 ```
 
 `""` is the blank choice, shown as "(none)". The Web UI only reads this file. Delete it to type a spec level freely. `kbl` does not read it, so `--spec-level` still accepts any string.
+
+The edit form's Flow Type field lists the choices in `issues/_flowTypes.json` (a JSON array of strings). The shipped file is:
+
+```json
+["", "feature-dev", "hotfix", "refactoring"]
+```
+
+`""` is the blank choice, shown as "(none)". The Web UI only reads this file. Delete it to type a flow type freely. `kbl` does not read it, so `--flow-type` still accepts any string.
 
 A card shows a sparkle when its `specLevel` equals the last named choice in that file: the spec has reached its final level and the issue is AI ready. The shipped list ends with `clear`, so that is the final level today. Appending or renaming the last entry moves the sparkle with it. The blank choice `""` is "(none)", not a level, and is skipped. With the file deleted there is no final level, so no card shows a sparkle.
 
