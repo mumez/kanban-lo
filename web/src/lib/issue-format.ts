@@ -46,10 +46,32 @@ export function visibleColumns(hiddenStatuses: readonly string[]): Column[] {
 }
 
 // ----------------------------------------------------------------
-// Spec level choices (issues/_specLevels.json)
+// Dropdown choice lists (issues/_specLevels.json, issues/_flowTypes.json)
 // ----------------------------------------------------------------
 
 export const SPEC_LEVELS_FILENAME = "_specLevels.json";
+export const FLOW_TYPES_FILENAME = "_flowTypes.json";
+
+/**
+ * Parse a JSON array of dropdown choices. An empty string is kept: it is
+ * the blank choice. Entries are trimmed, non-strings are ignored, and
+ * duplicates are dropped. A non-array document means no choices. Invalid
+ * JSON throws. A missing file is not this function's concern — that means
+ * free-text entry.
+ */
+function parseChoiceList(text: string): string[] {
+  const parsed: unknown = JSON.parse(text);
+  if (!Array.isArray(parsed)) return [];
+
+  const choices: string[] = [];
+  for (const entry of parsed) {
+    if (typeof entry !== "string") continue;
+    const choice = entry.trim();
+    if (choices.includes(choice)) continue;
+    choices.push(choice);
+  }
+  return choices;
+}
 
 /** Name the sparkle exposes on hover and to assistive tech. */
 export const AI_READY_LABEL = "AI ready";
@@ -70,25 +92,14 @@ export function aiReadySpecLevel(levels: readonly string[] | null): string | und
   return undefined;
 }
 
-/**
- * Parse `issues/_specLevels.json`, a JSON array of spec-level names for the
- * edit dropdown. An empty string is kept: it is the blank choice. Entries
- * are trimmed, non-strings are ignored, and duplicates are dropped. A
- * non-array document means no choices. Invalid JSON throws. A missing file
- * is not this function's concern — that means free-text entry.
- */
+/** Parse `issues/_specLevels.json` into dropdown choices. See `parseChoiceList`. */
 export function parseSpecLevels(text: string): string[] {
-  const parsed: unknown = JSON.parse(text);
-  if (!Array.isArray(parsed)) return [];
+  return parseChoiceList(text);
+}
 
-  const levels: string[] = [];
-  for (const entry of parsed) {
-    if (typeof entry !== "string") continue;
-    const level = entry.trim();
-    if (levels.includes(level)) continue;
-    levels.push(level);
-  }
-  return levels;
+/** Parse `issues/_flowTypes.json` into dropdown choices. See `parseChoiceList`. */
+export function parseFlowTypes(text: string): string[] {
+  return parseChoiceList(text);
 }
 
 /**

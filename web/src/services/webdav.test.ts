@@ -349,6 +349,44 @@ describe("not-found handling", () => {
     await expect(dav.loadSpecLevels()).rejects.toThrow("Failed to fetch");
   });
 
+  it("treats a missing _flowTypes.json as free-text entry", async () => {
+    const dav = await loadWebdavService();
+    client.getFileContents.mockRejectedValue(httpError(404));
+
+    expect(await dav.loadFlowTypes()).toBeNull();
+  });
+
+  it("reads flow type choices from _flowTypes.json", async () => {
+    const dav = await loadWebdavService();
+    client.getFileContents.mockResolvedValue(
+      '["", " feature-dev ", 1, "feature-dev", "hotfix", "refactoring"]'
+    );
+
+    expect(await dav.loadFlowTypes()).toEqual(["", "feature-dev", "hotfix", "refactoring"]);
+    expect(client.getFileContents).toHaveBeenCalledWith("/_flowTypes.json", { format: "text" });
+  });
+
+  it("treats a non-array flow type document as a dropdown with no choices", async () => {
+    const dav = await loadWebdavService();
+    client.getFileContents.mockResolvedValue('{"types":["hotfix"]}');
+
+    expect(await dav.loadFlowTypes()).toEqual([]);
+  });
+
+  it("rethrows invalid flow type JSON", async () => {
+    const dav = await loadWebdavService();
+    client.getFileContents.mockResolvedValue("{");
+
+    await expect(dav.loadFlowTypes()).rejects.toThrow();
+  });
+
+  it("rethrows a non-404 failure when loading flow types", async () => {
+    const dav = await loadWebdavService();
+    client.getFileContents.mockRejectedValue(new Error("Failed to fetch"));
+
+    await expect(dav.loadFlowTypes()).rejects.toThrow("Failed to fetch");
+  });
+
   it("treats a missing _order.json as no saved order", async () => {
     const dav = await loadWebdavService();
     client.getFileContents.mockRejectedValue(httpError(404));

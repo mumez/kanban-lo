@@ -20,13 +20,20 @@ const [hiddenStatuses, setHiddenStatuses] = createSignal<Column[]>([]);
  */
 const [specLevels, setSpecLevels] = createSignal<string[] | null>(null);
 
-/** Reload issues, the project list, board settings, and spec levels from WebDAV */
+/**
+ * Flow-type choices from issues/_flowTypes.json.
+ * null when the file is absent — the edit field stays free text.
+ */
+const [flowTypes, setFlowTypes] = createSignal<string[] | null>(null);
+
+/** Reload issues, the project list, board settings, spec levels, and flow types from WebDAV */
 async function reload() {
-  const [all, projectList, settings, levels] = await Promise.all([
+  const [all, projectList, settings, levels, types] = await Promise.all([
     dav.loadAllIssues(),
     dav.loadProjects(),
     dav.loadSettings(),
     dav.loadSpecLevels(),
+    dav.loadFlowTypes(),
   ]);
   setIssues(all);
   const list = Array.isArray(projectList) ? projectList : [];
@@ -35,6 +42,7 @@ async function reload() {
   setHiddenStatuses(settings?.hiddenStatuses ?? []);
   // Only an array means the file was present. Anything else keeps free-text entry.
   setSpecLevels(Array.isArray(levels) ? levels : null);
+  setFlowTypes(Array.isArray(types) ? types : null);
   const selected = selectedProject();
   if (selected !== null && !list.includes(selected)) {
     setSelectedProject(null);
@@ -342,6 +350,9 @@ export const kanbanStore = {
   },
   get specLevels() {
     return specLevels();
+  },
+  get flowTypes() {
+    return flowTypes();
   },
   get selectedProject() {
     return selectedProject();

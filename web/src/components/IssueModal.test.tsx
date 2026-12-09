@@ -24,6 +24,7 @@ describe("IssueModal", () => {
     vi.mocked(dav.loadProjects).mockResolvedValue([]);
     vi.mocked(dav.loadSettings).mockResolvedValue({ hiddenStatuses: [] });
     vi.mocked(dav.loadSpecLevels).mockResolvedValue(null);
+    vi.mocked(dav.loadFlowTypes).mockResolvedValue(null);
     await kanbanStore.reload();
   });
 
@@ -319,6 +320,7 @@ describe("IssueModal", () => {
 
     const flowType = screen.getByLabelText("Flow Type");
     const environment = screen.getByLabelText("Environment");
+    expect(flowType.tagName).toBe("INPUT");
     expect(flowType).toHaveValue("implement");
     expect(environment).toHaveValue("cursor-cloud");
     expect(follows(screen.getByLabelText("Session ID"), flowType)).toBe(true);
@@ -350,6 +352,86 @@ describe("IssueModal", () => {
     expect(written.flowType).toBe("implement");
     expect(written.environment).toBe("cursor-cloud");
     expect(dav.moveIssue).not.toHaveBeenCalled();
+  });
+
+  it("offers the loaded flow types as a dropdown, including a blank choice", async () => {
+    vi.mocked(dav.loadFlowTypes).mockResolvedValue(["", "feature-dev", "hotfix", "refactoring"]);
+    const issue: Issue = {
+      id: "1",
+      subject: "Existing",
+      content: "Body",
+      status: "working",
+      flowType: "hotfix",
+    };
+    await seedAndEdit(issue);
+    render(() => <IssueModal />);
+
+    const flowType = screen.getByLabelText("Flow Type");
+    expect(flowType.tagName).toBe("SELECT");
+    expect(flowType).toHaveValue("hotfix");
+    expect(screen.getByRole("option", { name: "(none)" })).toHaveValue("");
+    expect(screen.getByRole("option", { name: "feature-dev" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "hotfix" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "refactoring" })).toBeInTheDocument();
+  });
+
+  it("keeps a flow type dropdown when the choice list is empty", async () => {
+    vi.mocked(dav.loadFlowTypes).mockResolvedValue([]);
+    const issue: Issue = { id: "1", subject: "Existing", content: "Body", status: "working" };
+    await seedAndEdit(issue);
+    render(() => <IssueModal />);
+
+    expect(screen.getByLabelText("Flow Type").tagName).toBe("SELECT");
+  });
+
+  it("keeps a saved flow type that is not in the choice list", async () => {
+    vi.mocked(dav.loadFlowTypes).mockResolvedValue(["", "feature-dev", "hotfix", "refactoring"]);
+    const issue: Issue = {
+      id: "1",
+      subject: "Existing",
+      content: "Body",
+      status: "working",
+      flowType: "implement",
+    };
+    await seedAndEdit(issue);
+    render(() => <IssueModal />);
+
+    expect(screen.getByLabelText("Flow Type")).toHaveValue("implement");
+    expect(screen.getByRole("option", { name: "implement" })).toBeInTheDocument();
+  });
+
+  it("saves a flow type chosen from the dropdown", async () => {
+    vi.mocked(dav.loadFlowTypes).mockResolvedValue(["", "feature-dev", "hotfix", "refactoring"]);
+    const issue: Issue = { id: "1", subject: "Existing", content: "Body", status: "working" };
+    vi.mocked(dav.updateIssue).mockResolvedValue(undefined);
+    await seedAndEdit(issue);
+    render(() => <IssueModal />);
+
+    fireEvent.change(screen.getByLabelText("Flow Type"), { target: { value: "feature-dev" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(dav.updateIssue).toHaveBeenCalled());
+    expect(vi.mocked(dav.updateIssue).mock.calls[0][0].flowType).toBe("feature-dev");
+  });
+
+  it("clears the flow type when the blank dropdown choice is selected", async () => {
+    vi.mocked(dav.loadFlowTypes).mockResolvedValue(["", "feature-dev", "hotfix", "refactoring"]);
+    const issue: Issue = {
+      id: "1",
+      subject: "Existing",
+      content: "Body",
+      status: "working",
+      flowType: "hotfix",
+    };
+    vi.mocked(dav.updateIssue).mockResolvedValue(undefined);
+    await seedAndEdit(issue);
+    render(() => <IssueModal />);
+
+    fireEvent.change(screen.getByLabelText("Flow Type"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(dav.updateIssue).toHaveBeenCalled());
+    expect(vi.mocked(dav.updateIssue).mock.calls[0][0].flowType).toBeUndefined();
   });
 
   it("clears the flow type and environment when those inputs are left blank", async () => {
