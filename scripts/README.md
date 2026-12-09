@@ -31,6 +31,8 @@ The Web UI can hide a status with `issues/_settings.json` (`"hiddenStatuses": ["
 
 The Web UI's edit form lists spec levels from `issues/_specLevels.json` when that file exists (shipped default: `""`, `memo`, `refining`, `clear`). `kbl` does not read it; `--spec-level` still accepts any string. Delete the file to make that field free text in the Web UI.
 
+The Web UI's edit form lists flow types from `issues/_flowTypes.json` when that file exists (shipped default: `""`, `feature-dev`, `hotfix`, `refactoring`). `kbl` does not read it; `--flow-type` still accepts any string. Delete the file to make that field free text in the Web UI.
+
 ### Examples
 
 ```bash

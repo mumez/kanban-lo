@@ -8,6 +8,8 @@ interface Props {
   pr: string;
   sessionId: string;
   flowType: string;
+  /** Choices from issues/_flowTypes.json. null means free-text entry. */
+  flowTypes: string[] | null;
   environment: string;
   onWorkingDir: (value: string) => void;
   onSpecLevel: (value: string) => void;
@@ -18,15 +20,15 @@ interface Props {
 }
 
 /**
- * Dropdown choices. A saved level the file does not list is appended so the
+ * Dropdown choices. A saved value the file does not list is appended so the
  * select shows the value that will actually be saved.
  */
-function specLevelOptions(levels: readonly string[], current: string): string[] {
-  return levels.includes(current) ? [...levels] : [...levels, current];
+function withCurrentChoice(choices: readonly string[], current: string): string[] {
+  return choices.includes(current) ? [...choices] : [...choices, current];
 }
 
-function specLevelLabel(level: string): string {
-  return level === "" ? "(none)" : level;
+function choiceLabel(choice: string): string {
+  return choice === "" ? "(none)" : choice;
 }
 
 /**
@@ -51,34 +53,13 @@ const IssueEditContextFields: Component<Props> = (props) => {
         />
       </div>
 
-      <div class="form-control">
-        <label class="label py-0" for="issue-spec-level">
-          <span class="label-text font-medium">Spec Level</span>
-        </label>
-        <Show
-          when={props.specLevels !== null}
-          fallback={
-            <input
-              id="issue-spec-level"
-              type="text"
-              class="input input-bordered w-full"
-              value={props.specLevel}
-              onInput={(e) => props.onSpecLevel(e.currentTarget.value)}
-            />
-          }
-        >
-          <select
-            id="issue-spec-level"
-            class="select select-bordered w-full"
-            value={props.specLevel}
-            onChange={(e) => props.onSpecLevel(e.currentTarget.value)}
-          >
-            {specLevelOptions(props.specLevels ?? [], props.specLevel).map((level) => (
-              <option value={level}>{specLevelLabel(level)}</option>
-            ))}
-          </select>
-        </Show>
-      </div>
+      <ChoiceField
+        id="issue-spec-level"
+        label="Spec Level"
+        value={props.specLevel}
+        choices={props.specLevels}
+        onValue={props.onSpecLevel}
+      />
 
       <div class="form-control sm:col-span-2">
         <label class="label py-0" for="issue-pr">
@@ -108,19 +89,15 @@ const IssueEditContextFields: Component<Props> = (props) => {
         />
       </div>
 
-      <div class="form-control sm:col-span-2">
-        <label class="label py-0" for="issue-flow-type">
-          <span class="label-text font-medium">Flow Type</span>
-        </label>
-        <input
-          id="issue-flow-type"
-          type="text"
-          class="input input-bordered w-full"
-          placeholder="Workflow type"
-          value={props.flowType}
-          onInput={(e) => props.onFlowType(e.currentTarget.value)}
-        />
-      </div>
+      <ChoiceField
+        id="issue-flow-type"
+        label="Flow Type"
+        value={props.flowType}
+        choices={props.flowTypes}
+        onValue={props.onFlowType}
+        class="sm:col-span-2"
+        placeholder="Workflow type"
+      />
 
       <div class="form-control sm:col-span-2">
         <label class="label py-0" for="issue-environment">
@@ -138,5 +115,48 @@ const IssueEditContextFields: Component<Props> = (props) => {
     </div>
   );
 };
+
+function ChoiceField(props: {
+  id: string;
+  label: string;
+  value: string;
+  /** null means free-text entry. An array, even an empty one, is a dropdown. */
+  choices: string[] | null;
+  onValue: (value: string) => void;
+  class?: string;
+  placeholder?: string;
+}) {
+  return (
+    <div class={`form-control ${props.class ?? ""}`}>
+      <label class="label py-0" for={props.id}>
+        <span class="label-text font-medium">{props.label}</span>
+      </label>
+      <Show
+        when={props.choices !== null}
+        fallback={
+          <input
+            id={props.id}
+            type="text"
+            class="input input-bordered w-full"
+            placeholder={props.placeholder}
+            value={props.value}
+            onInput={(e) => props.onValue(e.currentTarget.value)}
+          />
+        }
+      >
+        <select
+          id={props.id}
+          class="select select-bordered w-full"
+          value={props.value}
+          onChange={(e) => props.onValue(e.currentTarget.value)}
+        >
+          {withCurrentChoice(props.choices ?? [], props.value).map((choice) => (
+            <option value={choice}>{choiceLabel(choice)}</option>
+          ))}
+        </select>
+      </Show>
+    </div>
+  );
+}
 
 export default IssueEditContextFields;

@@ -11,9 +11,11 @@ import {
   sortByOrder,
   parseSettings,
   parseSpecLevels,
+  parseFlowTypes,
   ORDER_FILENAME,
   SETTINGS_FILENAME,
   SPEC_LEVELS_FILENAME,
+  FLOW_TYPES_FILENAME,
 } from "../lib/issue-format";
 import { rethrowUnlessNotFound } from "../lib/webdav-errors";
 
@@ -256,4 +258,14 @@ export async function loadProjects(): Promise<string[]> {
  */
 export async function loadSpecLevels(): Promise<string[] | null> {
   return loadOptionalConfigFile(SPEC_LEVELS_FILENAME, parseSpecLevels, null);
+}
+
+/**
+ * Load flow-type choices from issues/_flowTypes.json.
+ * null when the file is absent — the edit form then uses a free-text field.
+ * An empty array means the file exists and the dropdown has no choices.
+ * Invalid JSON and any non-404 failure are thrown.
+ */
+export async function loadFlowTypes(): Promise<string[] | null> {
+  return loadOptionalConfigFile(FLOW_TYPES_FILENAME, parseFlowTypes, null);
 }

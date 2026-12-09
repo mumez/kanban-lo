@@ -87,6 +87,12 @@ describe("webdav service (integration)", () => {
     expect(levels).toContain("memo");
   });
 
+  it("loads flow type choices from _flowTypes.json", async () => {
+    const types = await dav.loadFlowTypes();
+    expect(Array.isArray(types)).toBe(true);
+    expect(types).toContain("feature-dev");
+  });
+
   it("aggregates issues from every column via loadAllIssues", async () => {
     const inTodo = await dav.createIssue("todo", `Integration todo ${Date.now()}`, "");
     cleanup.push({ column: "todo", id: inTodo.id });
